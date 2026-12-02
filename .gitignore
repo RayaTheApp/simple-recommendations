@@ -1,0 +1,19 @@
+# Build output
+/simple-recommendations
+*.out
+
+# Interview materials (do not commit)
+INTERVIEW_GUIDE.md
+TASKS.md
+ANSWER_KEY.md
+simple-recommendations-interview.txt
+*interview*
+
+# OS files
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
