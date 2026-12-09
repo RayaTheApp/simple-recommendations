@@ -18,11 +18,18 @@ type Source interface {
 type Builder struct {
 	config model.StackConfig
 	source Source
+	seen   SeenLookup
 }
 
 // NewBuilder returns a Builder for one config.
 func NewBuilder(config model.StackConfig, source Source) *Builder {
-	return &Builder{config: config, source: source}
+	return &Builder{config: config, source: source, seen: noSeen}
+}
+
+// WithSeen sets the seen-profile lookup.
+func (b *Builder) WithSeen(lookup SeenLookup) *Builder {
+	b.seen = lookup
+	return b
 }
 
 // GetStack runs the pipeline: sources, merge, rank, cut, finalize.
@@ -42,7 +49,12 @@ func (b *Builder) GetStack(ctx context.Context, viewer model.UserID) ([]model.Re
 	// The final pass fills the stack. Cut to the config limit first.
 	top := truncate(ranked, b.config.Limit)
 
-	return finalize(ctx, viewer, top), nil
+	seen, err := b.seen(ctx, viewer)
+	if err != nil {
+		return nil, fmt.Errorf("seen: %w", err)
+	}
+
+	return finalize(ctx, viewer, FilterSeen(viewer, top, seen)), nil
 }
 
 // mergeLists joins the source lists and removes duplicates.
